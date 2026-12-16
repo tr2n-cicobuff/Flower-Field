@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://dok4lmualf1v7"]
+
+[ext_resource type="Script" uid="uid://dl3c51t6hma70" path="res://sky/rain.gd" id="1_tipki"]
+[ext_resource type="Script" uid="uid://b3yc2p5c3rrda" path="res://sky/sun.gd" id="2_85g3d"]
+[ext_resource type="Script" uid="uid://dw15pms3dx7r2" path="res://sky/fog.gd" id="3_choun"]
+[ext_resource type="Script" uid="uid://csaf1e1uhj3i0" path="res://world/ground.gd" id="4_ya4ey"]
+[ext_resource type="Script" uid="uid://ca27mtaxwpfd3" path="res://sky/moon.gd" id="5_eb6dy"]
+[ext_resource type="Script" uid="uid://cuh3mqf163lnr" path="res://sky/stars.gd" id="6_trceg"]
+[ext_resource type="Script" uid="uid://bf8dpsydbiwk6" path="res://sky/clouds.gd" id="7_a8y0u"]
+[ext_resource type="Script" uid="uid://cmhhun4agf081" path="res://sky/high_clouds.gd" id="8_jkv2x"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
+
+[sub_resource type="Sky" id="Sky_ig7tw"]
+sky_material = SubResource("ProceduralSkyMaterial_7dm0k")
+
+[sub_resource type="Environment" id="Environment_0xm2m"]
+background_mode = 2
+sky = SubResource("Sky_ig7tw")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ig7tw"]
+albedo_color = Color(0.24705882, 0.47843137, 0.1882353, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_0xm2m"]
+material = SubResource("StandardMaterial3D_ig7tw")
+radius = 19.3
+height = 38.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h2yge"]
+shading_mode = 0
+albedo_color = Color(0.9490196, 0.9490196, 0.8509804, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_1bvp3"]
+material = SubResource("StandardMaterial3D_h2yge")
+radius = 2.5
+height = 5.0
+
+[node name="Node2D" type="Node2D" unique_id=1008211175]
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=734582947]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1280.0
+offset_bottom = 720.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1286486574]
+handle_input_locally = false
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="Node3D" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=863793876]
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1335121957]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202012, 0, 0.34202012, 0.9396926, 0, 0, 0)
+script = ExtResource("1_tipki")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1883997395]
+script = ExtResource("2_85g3d")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/Node3D" unique_id=570048640]
+environment = SubResource("Environment_0xm2m")
+script = ExtResource("3_choun")
+
+[node name="Ground" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=467613429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.3, -8.1)
+mesh = SubResource("SphereMesh_0xm2m")
+script = ExtResource("4_ya4ey")
+
+[node name="Moon" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1805278824]
+mesh = SubResource("SphereMesh_1bvp3")
+script = ExtResource("5_eb6dy")
+
+[node name="Stars" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=2043066971]
+script = ExtResource("6_trceg")
+
+[node name="Clouds" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1690810326]
+script = ExtResource("7_a8y0u")
+
+[node name="HighClouds" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=981054895]
+script = ExtResource("8_jkv2x")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1758540719]
