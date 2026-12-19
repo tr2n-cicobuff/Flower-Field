@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://cuh3mqf163lnr" path="res://sky/stars.gd" id="6_trceg"]
 [ext_resource type="Script" uid="uid://bf8dpsydbiwk6" path="res://sky/clouds.gd" id="7_a8y0u"]
 [ext_resource type="Script" uid="uid://cmhhun4agf081" path="res://sky/high_clouds.gd" id="8_jkv2x"]
+[ext_resource type="Script" uid="uid://jtoqmb0berwh" path="res://world/grass.gd" id="9_choun"]
+[ext_resource type="Script" uid="uid://d07morwaj7ugm" path="res://world/fireflies.gd" id="10_ya4ey"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 
@@ -83,5 +85,11 @@ script = ExtResource("7_a8y0u")
 
 [node name="HighClouds" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=981054895]
 script = ExtResource("8_jkv2x")
+
+[node name="Grass" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=521170847]
+script = ExtResource("9_choun")
+
+[node name="Fireflies" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1245198211]
+script = ExtResource("10_ya4ey")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1758540719]
