@@ -24,6 +24,7 @@ uniform vec3 tip_color : source_color = vec3(0.46, 0.72, 0.22);
 uniform vec3 ground_color : source_color = vec3(0.247, 0.478, 0.188);
 uniform vec3 haze_color : source_color = vec3(0.75, 0.82, 0.9);
 uniform float haze_width = 0.2;
+uniform float haze_strength = 1.0;
 uniform float fade_start = 4.0;
 uniform float fade_end = 8.0;
 uniform float wind = 0.3;
@@ -48,7 +49,7 @@ void vertex() {
 
 void fragment() {
 	vec3 n = normalize(v_up);
-	float rim = 1.0 - smoothstep(0.0, haze_width, dot(n, VIEW));
+	float rim = (1.0 - smoothstep(0.0, haze_width, dot(n, VIEW))) * haze_strength;
 	vec3 col = mix(base_color, tip_color, v_grad) * v_tint;
 	col = mix(col, ground_color, smoothstep(fade_start, fade_end, v_dist));
 	ALBEDO = col * (1.0 - rim);
@@ -75,6 +76,9 @@ func _ready():
 	var hw = gm.get_shader_parameter("haze_width")
 	if hw is float:
 		material.set_shader_parameter("haze_width", hw)
+	var hs = gm.get_shader_parameter("haze_strength")
+	if hs is float:
+		material.set_shader_parameter("haze_strength", hs)
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

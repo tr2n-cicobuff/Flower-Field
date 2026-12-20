@@ -1,6 +1,9 @@
 extends MeshInstance3D
 
-const DISTANCE := 60.0
+# Луна должна быть дальше всех деревьев (они стоят на 75-125), иначе она рисуется перед ними.
+# Диск и ореол увеличиваются во столько же раз, поэтому на экране размер тот же.
+const DISTANCE := 1500.0
+const BASE_DISTANCE := 60.0
 const LUNAR_DAYS := 8.0
 const START_PHASE := 0.5
 const HALO_SIZE := 16.0
@@ -26,6 +29,7 @@ var moon_material := ShaderMaterial.new()
 var halo_material := StandardMaterial3D.new()
 
 func _ready():
+	scale = Vector3.ONE * (DISTANCE / BASE_DISTANCE)
 	var shader := Shader.new()
 	shader.code = MOON_SHADER
 	moon_material.shader = shader
