@@ -54,6 +54,7 @@ void fragment() {
 """
 
 var material := ShaderMaterial.new()
+var tops: Array = []   # Vector3: where the top of every flower is (butterflies land there)
 
 @onready var ground_node = $"../Ground"
 
@@ -94,8 +95,11 @@ func _ready():
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = builder.call("build_" + String(k[0]))
 		mm.instance_count = count
+		var top_local: float = mm.mesh.get_aabb().end.y * 0.9
 		for i in count:
-			mm.set_instance_transform(i, _random_transform(rng, center, radius, up, fwd, right))
+			var xf: Transform3D = _random_transform(rng, center, radius, up, fwd, right)
+			mm.set_instance_transform(i, xf)
+			tops.append(xf.origin + xf.basis.y * top_local)
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
 		inst.material_override = material

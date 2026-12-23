@@ -12,6 +12,8 @@
 [ext_resource type="Script" uid="uid://d07morwaj7ugm" path="res://world/fireflies.gd" id="10_ya4ey"]
 [ext_resource type="Script" uid="uid://cseeqjw3hndv0" path="res://world/flowers.gd" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://dg6htjml5yd1n" path="res://world/trees.gd" id="12_eb6dy"]
+[ext_resource type="Script" uid="uid://ctj3pp6k55l5o" path="res://world/butterflies.gd" id="12_trceg"]
+[ext_resource type="Script" uid="uid://bhbuutdyck5m5" path="res://world/birds.gd" id="14_a8y0u"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 
@@ -97,7 +99,13 @@ script = ExtResource("10_ya4ey")
 [node name="Flowers" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=545668624]
 script = ExtResource("11_ya4ey")
 
+[node name="Butterflies" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=572696195]
+script = ExtResource("12_trceg")
+
 [node name="Trees" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=615690070]
 script = ExtResource("12_eb6dy")
+
+[node name="Birds" type="Node3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=212623360]
+script = ExtResource("14_a8y0u")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1758540719]

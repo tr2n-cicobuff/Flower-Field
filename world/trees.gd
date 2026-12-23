@@ -36,6 +36,7 @@ uniform vec3 haze_color : source_color = vec3(0.75, 0.82, 0.9);
 uniform float fog_start = 12.0;
 uniform float fog_density = 0.008;
 uniform float haze_amount = 1.0;
+uniform float wind = 0.3;
 varying vec3 v_col;
 varying vec3 v_up;
 varying float v_dist;
@@ -45,6 +46,16 @@ void vertex() {
 	v_up = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	v_h = VERTEX.y * length(MODEL_MATRIX[1].xyz);
 	v_dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	// wind: the crown sways, the higher the vertex the stronger (the base stays put).
+	// every tree has its own phase (from its position), far trees sway slower and weaker.
+	float far_k = smoothstep(20.0, 110.0, length(MODELVIEW_MATRIX[3].xyz));
+	float phase = MODEL_MATRIX[3].x * 0.37 + MODEL_MATRIX[3].z * 0.23;
+	float speed = mix(1.5, 0.8, far_k);
+	float h01 = clamp(VERTEX.y / 9.0, 0.0, 1.5);
+	float sway = sin(TIME * speed + phase) + 0.5 * sin(TIME * speed * 2.3 + phase * 1.7);
+	float amp = (0.10 + 0.35 * wind) * mix(1.0, 0.5, far_k) * h01 * h01;
+	VERTEX.x += sway * amp;
+	VERTEX.z += sway * amp * 0.4;
 }
 void fragment() {
 	// flat cartoon look: few tones, and lit like the ground (normal = up) so it follows the sun, dusk and night
@@ -87,6 +98,7 @@ void fragment() {
 @export var haze_enabled := true   # false = no distance haze (handy for checking that trees stand on the ground)
 
 var far_top_y := 0.0
+var perches: Array = []   # tops of the mid-distance trees: {"xf": Transform3D, "top": float}, birds sit there
 var tree_material := ShaderMaterial.new()
 var far_material := ShaderMaterial.new()
 var verts := PackedVector3Array()
@@ -126,6 +138,10 @@ func _ready():
 				list.append(_place(rng, cam, g[3], g[4], g[5]))
 			var tree_mesh: ArrayMesh = _make_poplar(1000 + v * 17 + (500 if g[1] else 0), g[1]) if KIND == "poplar" else _make_oak(1000 + v * 17 + (500 if g[1] else 0), g[1])
 			_add_instances(tree_mesh, list)
+			if not g[1]:
+				var top_y: float = tree_mesh.get_aabb().end.y * 0.95
+				for xf in list:
+					perches.append({"xf": xf, "top": top_y})
 	# low bushes along the tree line: they hide the trunk bases so the trees stand in something
 	var bush_list := []
 	for i in BUSH_COUNT:
@@ -138,6 +154,22 @@ func _ready():
 		ht.origin.y -= 0.35   # sink the bushes a bit so no dark underside shows
 		hedge_list.append(ht)
 	_add_instances(_make_bushes(91), hedge_list)
+
+# where the top of tree number i is right now, with the wind sway (the same formula as in TREE_SHADER)
+func perch_position(i: int) -> Vector3:
+	var p: Dictionary = perches[i]
+	var xf: Transform3D = p["xf"]
+	var top: float = p["top"]
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var far_k: float = smoothstep(20.0, 110.0, cam.global_position.distance_to(xf.origin))
+	var phase: float = xf.origin.x * 0.37 + xf.origin.z * 0.23
+	var speed: float = lerpf(1.5, 0.8, far_k)
+	var t: float = Time.get_ticks_msec() / 1000.0
+	var h01: float = clampf(top / 9.0, 0.0, 1.5)
+	var sway: float = sin(t * speed + phase) + 0.5 * sin(t * speed * 2.3 + phase * 1.7)
+	var amp: float = (0.10 + 0.35 * Weather.wind) * lerpf(1.0, 0.5, far_k) * h01 * h01
+	var local := Vector3(sway * amp, top, sway * amp * 0.4)
+	return xf * local
 
 func _add_instances(mesh: ArrayMesh, list: Array):
 	var mm := MultiMesh.new()
@@ -322,6 +354,7 @@ func _make_bushes(seed_value: int) -> ArrayMesh:
 	return mesh
 
 func _process(_delta):
+	tree_material.set_shader_parameter("wind", Weather.wind)
 	var gm: ShaderMaterial = ground_node.ground_material
 	var hc = gm.get_shader_parameter("haze_color")
 	if hc is Color:
