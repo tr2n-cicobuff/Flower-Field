@@ -28,6 +28,7 @@ var vel := Vector3.ZERO
 var heading := Vector3.FORWARD
 var target := Vector3.ZERO
 var perch := -1
+const MIN_PERCH_GAP := 2.5       # birds keep at least this far from each other on trees
 var sleep_on_land := false
 var speed := 4.0
 var phase := 0.0
@@ -75,13 +76,33 @@ func start() -> void:
 	position = sky_point(rng.randf_range(MIN_DIST, MAX_DIST), rng.randf_range(-ANGLE, ANGLE), rng.randf_range(MIN_ELEV, MAX_ELEV))
 	heading = Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)).normalized()
 	if wants_shelter() and trees.perches.size() > 0:
-		perch = rng.randi() % trees.perches.size()
+		perch = _free_perch(rng.randi() % trees.perches.size())
 		sleep_on_land = true
 		position = _perch_point()
 		set_state(State.SLEEP)
 	else:
 		set_state(State.FLY)
 	_orient(1.0)
+
+# a tree is taken if another bird is flying to it or sitting on it, or sits on a tree right next to it
+func _perch_taken(i: int) -> bool:
+	for b in get_parent().get_children():
+		if b == self or not (b is Node3D) or b.get("perch") == null:
+			continue
+		if b.perch < 0 or b.state == State.FLY:
+			continue
+		if trees.perch_position(b.perch).distance_to(trees.perch_position(i)) < MIN_PERCH_GAP:
+			return true
+	return false
+
+# the wanted tree if it is free, otherwise the first free one after it
+func _free_perch(want: int) -> int:
+	var n: int = trees.perches.size()
+	for k in n:
+		var c: int = (want + k) % n
+		if not _perch_taken(c):
+			return c
+	return want
 
 func _perch_point() -> Vector3:
 	return trees.perch_position(perch) + Vector3(0.0, FOOT * SIZE, 0.0)
@@ -106,9 +127,11 @@ func _go_to_tree(sleep: bool) -> void:
 	if n == 0:
 		_pick_target()
 		return
-	var best: int = rng.randi() % n
+	var best: int = _free_perch(rng.randi() % n)
 	for i in 4:
 		var c: int = rng.randi() % n
+		if _perch_taken(c):
+			continue
 		if trees.perch_position(c).distance_to(position) < trees.perch_position(best).distance_to(position):
 			best = c
 	perch = best

@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 WorldClock="*uid://b3j2nffc86ywi"
 Weather="*uid://c7oyroi4vtqdy"
 Ui="*uid://dch4asv7kvdew"
+Sound="*res://autoload/sound.gd"
 
 [display]
 
