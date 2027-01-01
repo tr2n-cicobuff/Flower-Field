@@ -44,3 +44,7 @@ Sounds are CC0 (public domain) recordings from [OpenGameArt](https://opengameart
 Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License).
 
 Code, scenes and icon by tr2n, written with the help of Claude.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The font has its own license, see `fonts/OFL.txt`. The sounds are CC0.
