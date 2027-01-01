@@ -28,7 +28,8 @@ func _ready() -> void:
 	thunder = AudioStreamPlayer.new()
 	thunder.stream = load(DIR + "thunder.ogg")
 	add_child(thunder)
-	master = master   # применить громкость к шине
+	var saved: float = Settings.get_value("audio", "master", 0.8)   # сохранённая громкость (или 0.8)
+	master = saved
 
 func _process(delta: float) -> void:
 	_update_targets()

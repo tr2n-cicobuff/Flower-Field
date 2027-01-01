@@ -17,6 +17,10 @@ const FAR_COUNT := 220             # tree line near the horizon
 const FAR_DIST_MIN := 75.0
 const FAR_DIST_MAX := 125.0
 const SPREAD_DEG := 75.0           # half-width of the forest in front of the camera
+# Far trees and far bushes are only a few pixels big on the 320x180 screen, so they get a much simpler mesh (about 3x fewer triangles).
+const FAR_LUMP_RINGS := 2          # detail of one crown clump of a far tree / far bush (a near tree uses 4 rings, 7 segments)
+const FAR_LUMP_SEGS := 6
+const FAR_LEVELS := 6              # number of stacked clumps of a far poplar (a near one has 8)
 const VARIANTS := 3                # how many different shapes (same tree type)
 const KIND := "poplar"            # "poplar" or "oak"
 const SCALE_MIN := 0.6
@@ -146,7 +150,7 @@ func _ready():
 	var bush_list := []
 	for i in BUSH_COUNT:
 		bush_list.append(_place(rng, cam, FAR_DIST_MIN - 8.0, FAR_DIST_MAX + 5.0, 1.5))
-	_add_instances(_make_bushes(77), bush_list)
+	_add_instances(_make_bushes(77, true), bush_list)
 	# bush layer close to the field: hides the pale strip of far land behind the grass
 	var hedge_list := []
 	for i in HEDGE_COUNT:
@@ -233,9 +237,7 @@ func _prism(a: Vector3, b: Vector3, ra: float, rb: float, seg: int, ca: Color, c
 		_add_tri(p0, p1, q0, d0, d1, d0, ca, ca, cb)
 		_add_tri(p1, q1, q0, d1, d1, d0, ca, cb, cb)
 
-func _lump(center: Vector3, radius: float, squash: float, tint: float, rng: RandomNumberGenerator, min_y: float = -100.0):
-	var rings := 4
-	var segs := 7
+func _lump(center: Vector3, radius: float, squash: float, tint: float, rng: RandomNumberGenerator, min_y: float = -100.0, rings: int = 4, segs: int = 7):
 	# every vertex gets its own random radius, so the outline is angular and uneven instead of a smooth ball
 	var mult := []
 	for i in (rings + 1) * segs:
@@ -265,8 +267,8 @@ func _lump(center: Vector3, radius: float, squash: float, tint: float, rng: Rand
 			_add_tri(ps[0], ps[2], ps[1], n00, n10, n01, cs[0], cs[2], cs[1])
 			_add_tri(ps[1], ps[2], ps[3], n01, n10, n11, cs[1], cs[2], cs[3])
 
-func _bush(center: Vector3, radius: float, rng: RandomNumberGenerator):
-	_lump(center, radius, 0.8, rng.randf_range(0.8, 1.0), rng, 0.0)
+func _bush(center: Vector3, radius: float, rng: RandomNumberGenerator, rings: int = 4, segs: int = 7):
+	_lump(center, radius, 0.8, rng.randf_range(0.8, 1.0), rng, 0.0, rings, segs)
 
 func _make_oak(seed_value: int, far: bool = false) -> ArrayMesh:
 	verts = PackedVector3Array()
@@ -313,7 +315,9 @@ func _make_poplar(seed_value: int, far: bool = false) -> ArrayMesh:
 	var trunk_h := 0.9
 	_prism(Vector3.ZERO, Vector3(0.05, trunk_h, 0), 0.30, 0.22, 6, BARK_DARK, BARK_DARK.lerp(BARK_LIGHT, 0.6))
 	# tall narrow crown: stacked clumps, widest in the lower middle, pointed top
-	var levels := 8
+	var levels := FAR_LEVELS if far else 8
+	var lr := FAR_LUMP_RINGS if far else 4
+	var ls := FAR_LUMP_SEGS if far else 7
 	var bottom := 0.7
 	for i in levels:
 		var t := float(i) / (levels - 1)
@@ -324,8 +328,8 @@ func _make_poplar(seed_value: int, far: bool = false) -> ArrayMesh:
 			var a := TAU * j / count + rng.randf_range(0.0, TAU)
 			var off := Vector3(cos(a), 0, sin(a)) * width * rng.randf_range(0.0, 0.55)
 			var r := width * rng.randf_range(0.65, 0.95)
-			_lump(Vector3(0, y, 0) + off, r, rng.randf_range(1.1, 1.5), rng.randf_range(0.85, 1.1), rng, bottom)
-	_lump(Vector3(0, height - 0.6, 0), 0.55, 1.8, 1.1, rng, bottom)
+			_lump(Vector3(0, y, 0) + off, r, rng.randf_range(1.1, 1.5), rng.randf_range(0.85, 1.1), rng, bottom, lr, ls)
+	_lump(Vector3(0, height - 0.6, 0), 0.55, 1.8, 1.1, rng, bottom, lr, ls)
 
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -336,14 +340,14 @@ func _make_poplar(seed_value: int, far: bool = false) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-func _make_bushes(seed_value: int) -> ArrayMesh:
+func _make_bushes(seed_value: int, far: bool = false) -> ArrayMesh:
 	verts = PackedVector3Array()
 	norms = PackedVector3Array()
 	cols = PackedColorArray()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for i in 3:
-		_bush(Vector3(i * 1.6 - 1.6, 0.0, rng.randf_range(-0.4, 0.4)), rng.randf_range(1.0, 1.7), rng)
+		_bush(Vector3(i * 1.6 - 1.6, 0.0, rng.randf_range(-0.4, 0.4)), rng.randf_range(1.0, 1.7), rng, FAR_LUMP_RINGS if far else 4, FAR_LUMP_SEGS if far else 7)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts

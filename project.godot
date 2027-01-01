@@ -10,10 +10,10 @@ config_version=5
 
 [application]
 
-config/name="FlowerField"
+config/name="Flower Field"
 run/main_scene="uid://dok4lmualf1v7"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 

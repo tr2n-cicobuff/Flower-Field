@@ -2,4 +2,4 @@
 /android/
 build/
 *.exe
-*.pck
+*.pckbuild/
